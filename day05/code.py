@@ -97,17 +97,82 @@ def read_input(input_file_name):
 # Considering just the buttons on the Elves' fancy microwave, what is the sum 
 # of every number reachable in at most three button presses?
 
+def button_action(button, x):
+    if "*" in button:
+        b = int(re.findall(r"\d+", button)[0])
+        return x * b
+    if "/" in button:
+        b = int(re.findall(r"\d+", button)[0])
+        return x // b
+    if "->" in button:
+        a = re.findall(r"\d+", button)[0]
+        b = re.findall(r"\d+", button)[1]
+        return int(str(x).replace(a, b))
+    if "oct" in button:
+        return int(format(x, 'o'))
+    if "bksp" in button:
+        return int(("0" + str(x))[:-1])
+    a = re.findall(r"\d+", button)[0]
+    return int(str(x) + str(a))
+
+def recurse(n_buttons_pressed, x, buttons):
+    out = set()
+    out.add(x)
+    if n_buttons_pressed < 3:
+        for button in buttons:
+            out.update(recurse(n_buttons_pressed + 1, button_action(button, x), buttons))
+    return out
+
 def compute_part_1(input_file_name="input.txt"):
     input = read_input(input_file_name)
-    instructions = [x for x in re.findall(r"\[.*\]", input[0])]
-    print(instructions)
-    return 0
+    buttons = [x for x in re.findall(r"\[.*?\]", input[0])]
+    numbers = recurse(0, 0, buttons)
+    return sum(numbers)
 
+# 26902
+# That's the right answer! You are one gold star closer to collecting the 
+# present supplies.
+
+# --- Part Two ---
+# Sometimes, when their code is compiling, the Elves have time for more than 
+# three button presses. They'd like to know every number they can make using 
+# the buttons on the fancy microwave.
+
+# Of course, even fancy microwaves have limits, regardless of what the fancy 
+# salespeople want you to believe. In this case, the fancy microwave's screen 
+# can only display at most four digits. As a safety feature, if a button 
+# would cause the value displayed by the screen to exceed four digits, that 
+# button instead does nothing.
+
+# So, if the displayed value were 4096, pushing [*2] would change the value 
+# to 8192. However, pushing [*2] while the screen shows 8192 would have no 
+# effect, leaving the displayed value as 8192.
+
+# Consider the above example again. Starting from 0, you could obtain many 
+# different numbers with any number of button presses. The sum of every 
+# distinct number you could obtain is 35332647.
+
+# What is the sum of every number reachable in any number of button presses?
 
 def compute_part_2(input_file_name="input.txt"):
     input = read_input(input_file_name)
-    return 0
+    buttons = [x for x in re.findall(r"\[.*?\]", input[0])]
+    stack = [0]
+    seen = set()
+    while stack:
+        x = stack.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        for button in buttons:
+            new_x = button_action(button, x)
+            if new_x <= 9999 and new_x not in seen:
+                stack.append(new_x)
+    return sum(seen)
 
+# 42615836
+# That's the right answer! You are one gold star closer to collecting the 
+# present supplies.
 
 if __name__ == "__main__":
     print(f"PART 1: {compute_part_1()}")
