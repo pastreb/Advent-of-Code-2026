@@ -134,13 +134,20 @@ def compute_part_2(input_file_name="input.txt"):
     graph = get_undirected_graph(manual)
     dists = [bfs(1, graph)[2026], bfs(2, graph)[2026], bfs(3, graph)[2026]]
     coords = [(47, 30), (29, 59), (56, 35)]
+    candidates = []
     for i in range(coords[0][0] - dists[0], coords[0][0] + dists[0] + 1):
         for j in range(coords[0][1] - dists[0], coords[0][1] + dists[0] + 1):
             if abs(coords[0][0] - i) + abs(coords[0][1] - j) == dists[0] \
                 and abs(coords[1][0] - i) + abs(coords[1][1] - j) == dists[1] \
                 and abs(coords[2][0] - i) + abs(coords[2][1] - j) == dists[2]:
-                    return f"{i},{j}"
-    return ""
+                    candidates.append((i, j))
+    return candidates
+    # Problem: Manhattan distance produces multiple candidates, even though only one matches the actual grid
+    # Mathematically clean solution would be to reconstruct the grid coordinates directly from its connections, using lights 1, 2 and 3 to determine the correct rotation and reflection.
+
+# 35,57
+# That's the right answer! You are one gold star closer to collecting the 
+# present supplies.
 
 if __name__ == "__main__":
     print(f"PART 1: {compute_part_1()}")
